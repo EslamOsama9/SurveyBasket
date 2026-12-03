@@ -23,7 +23,7 @@ public class JwtProvider(IOptions<JwtOptions> jwtOptions) : IJwtProvider
 
         var symmetricSecurityKey = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(_jwtOptions.Key)
-            );
+        );
 
         //"qOI6PkUxbs01Tc65cFGFSazs4AIaqoSv"
 
@@ -45,5 +45,37 @@ public class JwtProvider(IOptions<JwtOptions> jwtOptions) : IJwtProvider
             expiresIn: _jwtOptions.ExpiryMinutes * 60);
 
         //issuer: "SurveyBasketApp", audience: "SurveyBasketAppUsers"
+    }
+
+    public string? ValidateToken(string token)
+    {
+        var tokenHandler = new JwtSecurityTokenHandler();
+
+        var symmetricSecurityKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(_jwtOptions.Key)
+        );
+
+        try
+        {
+            tokenHandler.ValidateToken(token, new TokenValidationParameters
+            {
+                IssuerSigningKey = symmetricSecurityKey,
+                ValidateIssuerSigningKey = true,
+                ValidateIssuer = true,
+                ValidIssuer = _jwtOptions.Issuer,
+                ValidateAudience = true,
+                ValidAudience = _jwtOptions.Audience,
+                ValidateActor = true,
+                ClockSkew = TimeSpan.Zero
+            }, out SecurityToken validatedToken);
+
+            var jwtToken = (JwtSecurityToken)validatedToken;
+
+            return jwtToken.Claims.First(x => x.Type == JwtRegisteredClaimNames.Sub).Value;
+        }
+        catch
+        {
+            return null;
+        }
     }
 }
