@@ -11,12 +11,12 @@ namespace SurveyBasket.Api.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[Authorize]
 public class PollsController(IPollService pollService) : ControllerBase
 {
     private readonly IPollService _pollService = pollService;
 
     [HttpGet("")]
-    [Authorize]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
         var polls = await _pollService.GetAllAsync(cancellationToken);
@@ -53,7 +53,7 @@ public class PollsController(IPollService pollService) : ControllerBase
 
         return CreatedAtAction(nameof(Get),
             new { id = newPoll.Id },
-            newPoll);
+            response);
     }
 
 
@@ -84,7 +84,7 @@ public class PollsController(IPollService pollService) : ControllerBase
         CancellationToken cancellationToken)
     {
         var isUpdated = await _pollService.TogglePublishStatusAsync(id, cancellationToken);
-        
+
         if (!isUpdated) { return NotFound(); }
 
         return NoContent();

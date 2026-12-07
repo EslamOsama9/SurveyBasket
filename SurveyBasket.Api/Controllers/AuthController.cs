@@ -23,6 +23,8 @@ public class AuthController(IAuthService authService) : ControllerBase
         );
         return authResult is null ? BadRequest("Invalid email/password") : Ok(authResult);
     }
+
+
     [HttpPost("refresh")]
     public async Task<IActionResult> RefreshAsync([FromBody]RefreshTokenRequest request,
         CancellationToken cancellationToken)
@@ -34,6 +36,8 @@ public class AuthController(IAuthService authService) : ControllerBase
         );
         return authResult is null ? BadRequest("Invalid Token") : Ok(authResult);
     }
+
+
     [HttpPost("revoke-refresh-token")] // ممكن تبقى put 
     public async Task<IActionResult> RevokeRefreshAsync([FromBody]RefreshTokenRequest request,
         CancellationToken cancellationToken)

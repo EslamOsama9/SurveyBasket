@@ -51,6 +51,7 @@ public class AuthService(UserManager<ApplicationUser> userManager,
 
         return await GenerateAuthResponseAsync(user);
     }
+
     public async Task<bool> RevokeRefreshTokenAsync(string token,
         string refreshToken,
         CancellationToken cancellationToken = default)
@@ -74,6 +75,7 @@ public class AuthService(UserManager<ApplicationUser> userManager,
 
         return true;
     }
+
 
     private static string GeneratRefreshToken()
     {
